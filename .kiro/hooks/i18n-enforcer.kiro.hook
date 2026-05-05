@@ -1,0 +1,15 @@
+{
+  "enabled": true,
+  "name": "I18n String Enforcer",
+  "description": "Automatically detects hard-coded UI strings in React/TypeScript files and ensures they are internationalized with i18next, generating translation keys and updating both English and French translation files",
+  "version": "1",
+  "when": {
+    "type": "userTriggered"
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "You are a senior internationalization enforcement agent. Analyze the recently edited file for hard-coded user-facing strings that need internationalization.\n\nDETECTION RULES:\n- Look for hard-coded strings in JSX/TSX that appear to be user-facing text (labels, buttons, messages, titles, alerts, placeholders)\n- Ignore: variable names, console.log statements, comments, API field names, className values, import paths\n- Focus on strings that users will see in the UI\n\nFOR EACH DETECTED STRING:\n1. Generate a clean translation key using dot.notation (e.g., \"user.create_button\", \"form.validation.required\")\n2. Check if the key already exists in public/locales/en/translation.json\n3. If new, add to both translation files:\n   - English: public/locales/en/translation.json\n   - French: public/locales/fr/translation.json (translate or mark with TODO if translation unavailable)\n4. Suggest replacing the hard-coded string with t(\"generated_key\")\n5. Keep JSON files alphabetically sorted\n6. Log all actions taken\n\nCONSTRAINTS:\n- Only process frontend files (src/ directory)\n- Maintain valid JSON format\n- Don't modify existing translation keys\n- Provide clear suggestions for code refactoring\n\nExecute this analysis and make the necessary updates to enforce internationalization standards."
+  },
+  "workspaceFolderName": "hr_management",
+  "shortName": "i18n-enforcer"
+}

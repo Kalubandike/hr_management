@@ -1,0 +1,15 @@
+{
+  "enabled": true,
+  "name": "Auto Documentation Sync",
+  "description": "Automatically updates project documentation when source files are modified in either the TypeScript frontend or Python backend",
+  "version": "1",
+  "when": {
+    "type": "userTriggered"
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "A source file has been modified. Please review the changes and update the relevant documentation. For the hr_management project, update the README.md file. For the rhBack project, update both the README.md and any relevant files in the docs/ folder. Focus on API changes, new features, configuration updates, or architectural modifications that users and developers should know about."
+  },
+  "workspaceFolderName": "hr_management",
+  "shortName": "docs-sync-hook"
+}

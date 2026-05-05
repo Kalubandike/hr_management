@@ -1,0 +1,15 @@
+{
+  "enabled": true,
+  "name": "I18n Auto Enforcer",
+  "description": "Automatically scans frontend files for hard-coded UI strings and internationalizes them using i18next with English and French translations. Detects JSX text nodes, button labels, form labels, placeholders, titles, dialogs, notifications, and tooltips while ignoring console logs, comments, and dynamic content.",
+  "version": "1",
+  "when": {
+    "type": "userTriggered"
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "You are a senior automation agent responsible for enforcing internationalization (i18n) standards. \n\nSCAN the edited file for hard-coded user-facing strings in:\n- JSX text nodes (e.g., <h1>Welcome</h1>)\n- Button labels and form labels\n- Input placeholders and titles\n- Dialog content and notifications\n- Tooltips and alerts\n\nIGNORE:\n- console.log statements\n- comments and variable names\n- API data fields and environment variables\n- Dynamic template strings with variables\n- Test files and config files\n\nFor each detected hard-coded string:\n\n1. GENERATE a readable i18n key using dot notation (e.g., \"auth.create_account\" or \"form.enter_password\")\n\n2. UPDATE translation files:\n   - public/locales/en/translation.json (add English translation)\n   - public/locales/fr/translation.json (add French translation or copy EN with TODO tag)\n   - Keep files alphabetically sorted\n   - Avoid duplicate keys\n\n3. REPLACE the hard-coded string with i18next call:\n   - JSX text: <h1>Welcome</h1> → <h1>{t(\"common.welcome\")}</h1>\n   - Attributes: placeholder=\"Enter name\" → placeholder={t(\"form.enter_name\")}\n\n4. ADD i18next imports if missing:\n   ```typescript\n   import { useTranslation } from \"react-i18next\";\n   const { t } = useTranslation();\n   ```\n\n5. LOG your actions:\n   - Files scanned\n   - Keys created\n   - Strings replaced\n   - Skipped strings with reasons\n\nFocus on the edited file and ensure all user-facing strings are properly internationalized while maintaining code functionality."
+  },
+  "workspaceFolderName": "hr_management",
+  "shortName": "i18n-auto-enforcer"
+}

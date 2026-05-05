@@ -1,0 +1,13 @@
+generatorName: typescript-axios
+inputSpec: https://metebusiness.com:6780/station/api/V2/schema/
+outputDir: ./src/api
+additionalProperties:
+  supportsES6: true
+  modelPropertyNaming: camelCase
+  withSeparateModelsAndApi: true
+  apiPackage: api
+  modelPackage: models
+  enumPropertyNaming: PascalCase
+  withInterfaces: true
+  useObjectParameters: true
+  useSingleRequestParameter: false

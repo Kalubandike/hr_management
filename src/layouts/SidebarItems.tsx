@@ -1,0 +1,105 @@
+import { NavLink, useLocation } from "react-router";
+import { IconType } from "react-icons";
+import * as AllIcons from "react-icons/bs";
+import mbx_white from "@/assets/logos/mbx_white.png";
+
+// Dynamically create icon map
+const iconMap: { [key: string]: IconType } = {};
+
+Object.entries(AllIcons).forEach(([name, component]) => {
+  iconMap[name] = component as IconType;
+});
+
+interface MenuItem {
+  label: string;
+  path: string;
+  iconName: string;
+}
+
+interface MenuGroup {
+  title: string;
+  iconName: string;
+  items: MenuItem[];
+}
+
+interface SidebarItemsProps {
+  menu: MenuGroup;
+}
+
+const SideItem = ({
+  pathname,
+  path,
+  label,
+  iconName,
+}: {
+  pathname: string;
+  path: string;
+  label: string;
+  iconName: string;
+}) => {
+  const IconComponent = iconMap[iconName];
+
+  if (!IconComponent) {
+    console.error(`Icon ${iconName} not found`);
+    return null;
+  }
+
+  return (
+    <NavLink
+      to={path}
+      className={({ isActive }) =>
+        `pl-4 cursor-pointer flex items-center p-2.5 mb-0.5 transition-all duration-200
+     ${
+       isActive
+         ? "bg-primary text-primary-foreground"
+         : "text-foreground/90 hover:text-primary-foreground hover:bg-primary"
+     }`
+      }
+    >
+      <div className="mr-2">
+        <IconComponent size={15} />
+      </div>
+      <div className="leading-5">{label}</div>
+    </NavLink>
+  );
+};
+
+export default function SidebarItems({ menu }: SidebarItemsProps) {
+  const pathname = useLocation().pathname;
+  const MenuIcon = iconMap[menu.iconName];
+
+  return (
+    <div
+      className="h-full hidden lg:flex shadow-lg border-r border-border"
+      style={{ width: "20%" }}
+    >
+      <div className="flex flex-col w-full h-full">
+        {/* <div className="w-full space-y-2 px-4 py-2 text-primary ">
+          <div className="w-full flex justify-center text-center text-foreground text-lg font-medium leading-5">
+            <p className="leading-5">{menu.title}</p>
+          </div>
+          <div className="flex items-center gap-4">
+            <div className="flex-1 flex h-[1px] bg-gray-300" />
+            {MenuIcon && <MenuIcon size={16} />}
+            <div className="flex-1 flex h-[1px] bg-gray-300" />
+          </div>
+        </div> */}
+
+        <nav className="flex-1 overflow-y-auto pl-0 mt-2">
+          <ul className="space-y-0.5">
+            {menu.items.map((item, index) => (
+              <li key={index}>
+                <SideItem
+                  pathname={pathname}
+                  path={item.path}
+                  label={item.label}
+                  iconName={item.iconName}
+                />
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,956 @@
+@import "tailwindcss";
+@import "mapbox-gl/dist/mapbox-gl.css";
+@import "@mapbox/mapbox-gl-draw/dist/mapbox-gl-draw.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  /* Light mode colors */
+  --color-background: oklch(0.987 0.006 214.332);
+  --color-foreground: oklch(0.139 0.017 210.922);
+  --color-muted: oklch(0.951 0.011 214.352);
+  --color-muted-foreground: oklch(0.376 0.013 214.464);
+  --color-popover: oklch(0.987 0.006 214.332);
+  --color-popover-foreground: oklch(0.139 0.017 210.922);
+  --color-card: oklch(0.981 0.009 214.341);
+  --color-card-foreground: oklch(0.121 0.015 209.547);
+  --color-border: oklch(0.925 0.003 214.326);
+  --color-input: oklch(0.925 0.003 214.326);
+  --color-primary: oklch(0.522 0.069 216.565);
+  --color-primary-foreground: oklch(1 0 180);
+  --color-secondary: oklch(0.897 0.01 214.35);
+  --color-secondary-foreground: oklch(0.391 0.023 214.684);
+  --color-accent: oklch(0.897 0.01 214.35);
+  --color-accent-foreground: oklch(0.391 0.023 214.684);
+  --color-destructive: oklch(0.486 0.18 32.28);
+  --color-destructive-foreground: oklch(0.953 0.023 31.103);
+  --color-ring: oklch(0.522 0.069 216.565);
+
+  /* Chart colors */
+  --color-chart-1: oklch(0.522 0.069 216.565);
+  --color-chart-2: oklch(0.897 0.01 214.35);
+  --color-chart-3: oklch(0.897 0.01 214.35);
+  --color-chart-4: oklch(0.919 0.008 214.341);
+  --color-chart-5: oklch(0.527 0.072 216.854);
+
+  /* Radius */
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+}
+
+.dark {
+    /* Dark mode colors */
+    --color-background: oklch(0 0 0);
+    --color-foreground: oklch(0.985 0.002 214.321);
+    --color-muted: oklch(0.19 0.016 215.069);
+    --color-muted-foreground: oklch(0.81 0.011 214.356);
+    --color-popover: oklch(0 0 0);
+    --color-popover-foreground: oklch(0.985 0.002 214.321);
+    --color-card: oklch(0.092 0 180);
+    --color-card-foreground: oklch(0.993 0.001 214.32);
+    --color-border: oklch(0.24 0.005 214.396);
+    --color-input: oklch(0.24 0.005 214.396);
+    --color-primary: oklch(0.522 0.069 216.565);
+    --color-primary-foreground: oklch(1 0 180);
+    --color-secondary: oklch(0.197 0.008 214.512);
+    --color-secondary-foreground: oklch(0.759 0.023 214.44);
+    --color-accent: oklch(0.197 0.008 214.512);
+    --color-accent-foreground: oklch(0.759 0.023 214.44);
+    --color-destructive: oklch(0.585 0.219 31.998);
+    --color-destructive-foreground: oklch(1 0 180);
+    --color-ring: oklch(0.522 0.069 216.565);
+
+    /* Chart colors for dark mode */
+    --color-chart-1: oklch(0.522 0.069 216.565);
+    --color-chart-2: oklch(0.197 0.008 214.512);
+    --color-chart-3: oklch(0.197 0.008 214.512);
+    --color-chart-4: oklch(0.231 0.01 214.551);
+    --color-chart-5: oklch(0.527 0.072 216.854);
+
+}
+
+/* Base styles */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: theme(colors.muted-foreground / 0.5) transparent;
+}
+
+body {
+  @apply bg-input/50 dark:bg-background/96 text-foreground antialiased;
+}
+
+@layer utilities {
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar-track {
+    @apply bg-transparent;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    @apply bg-muted-foreground/30 rounded-full hover:bg-muted-foreground/50;
+  }
+}
+
+/* PrimeReact overrides with Tailwind colors */
+/* Badge */
+.p-badge {
+  @apply bg-primary text-primary-foreground font-bold text-xs min-w-6 h-6 leading-6;
+}
+
+.p-chip {
+  @apply bg-secondary text-secondary-foreground;
+}
+
+.p-skeleton{
+  @apply bg-secondary;
+}
+
+/* .p-skeleton:after {
+  @apply bg-linear from;
+} */
+
+/* Button */
+.p-button {
+  @apply text-primary-foreground bg-primary border border-primary rounded-md;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+
+.p-button:enabled:hover,
+.p-button:not(button):not(a):not(.p-disabled):hover {
+  @apply bg-primary text-primary-foreground border-secondary;
+}
+
+.p-button:focus {
+  @apply outline-none shadow-[0_0_0_0.2rem_hsl(var(--secondary))];
+}
+
+.p-button:enabled:active,
+.p-button:not(button):not(a):not(.p-disabled):active {
+  @apply bg-primary text-primary-foreground border-secondary;
+}
+
+.p-button.p-button-text {
+  @apply bg-transparent text-primary border-transparent;
+}
+
+.p-button.p-button-text:enabled:hover,
+.p-button.p-button-text:not(button):not(a):not(.p-disabled):hover {
+  @apply bg-secondary text-primary border-transparent;
+}
+
+.p-button.p-button-outlined {
+  @apply bg-transparent text-primary border;
+}
+
+.p-button.p-button-outlined:enabled:hover,
+.p-button.p-button-outlined:not(button):not(a):not(.p-disabled):hover {
+  @apply bg-secondary text-primary border;
+}
+
+/* Checkbox */
+.p-checkbox .p-checkbox-box {
+  @apply border-2 border-input bg-background w-[22px] h-[22px] text-primary rounded-md;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+
+.p-checkbox .p-checkbox-input {
+  @apply border-2 border-input rounded-md;
+}
+
+.p-checkbox.p-highlight .p-checkbox-box,
+.p-checkbox .p-checkbox-box.p-highlight {
+  @apply border-primary bg-primary;
+}
+
+.p-checkbox:not(.p-checkbox-disabled) .p-checkbox-box.p-highlight:hover,
+.p-checkbox .p-checkbox-box.p-highlight:not(.p-disabled):hover {
+  @apply border-primary bg-primary text-primary-foreground;
+}
+
+.p-checkbox:not(.p-checkbox-disabled) .p-checkbox-box:hover {
+  @apply border-secondary;
+}
+
+.p-checkbox:not(.p-checkbox-disabled) .p-checkbox-box.p-focus {
+  @apply outline-none shadow-[0_0_0_0.2rem_hsl(var(--secondary))] border-primary;
+}
+
+/* Radio Button */
+.p-radiobutton .p-radiobutton-input {
+  @apply appearance-none absolute top-0 left-0 w-full h-full p-0 m-0 opacity-0 z-[1] outline-none border-2 border-border rounded-full;
+}
+
+.p-radiobutton .p-radiobutton-box {
+  @apply border-2 border-border bg-muted w-[22px] h-[22px] rounded-full;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+
+.p-radiobutton.p-highlight .p-radiobutton-box {
+  @apply border-primary bg-primary;
+}
+
+.p-radiobutton:not(.p-disabled):has(.p-radiobutton-input:hover) .p-radiobutton-box {
+  @apply border-primary;
+}
+
+.p-radiobutton:not(.p-disabled):has(.p-radiobutton-input:hover).p-highlight .p-radiobutton-box {
+  @apply border-primary bg-primary;
+}
+
+.p-radiobutton:not(.p-disabled):has(.p-radiobutton-input:focus-visible) .p-radiobutton-box {
+  @apply outline-none shadow-[0_0_0_0.2rem_#c7d2fe] border-primary;
+}
+
+.p-card {
+  @apply bg-background text-muted-foreground rounded-lg shadow-xs border border-border;
+}
+
+/* Dropdown */
+.p-dropdown {
+  @apply bg-input border border-border text-foreground rounded-md;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+
+.p-dropdown:not(.p-disabled):hover {
+  @apply border-border;
+}
+
+.p-dropdown:not(.p-disabled).p-focus {
+  @apply outline-none shadow-[0_0_0_0.2rem_hsl(var(--secondary))] border-border;
+}
+
+.p-dropdown.p-invalid.p-component {
+  @apply border-destructive;
+}
+
+.p-dropdown-panel {
+  @apply bg-background border border-border rounded-md shadow-[0_2px_12px_0_rgba(0,0,0,0.1)] z-[999999];
+}
+
+.p-dropdown-panel .p-dropdown-header {
+  @apply px-5 py-3 border-b border-border text-foreground bg-background rounded-t-md;
+}
+
+.p-dropdown-panel .p-dropdown-items .p-dropdown-item {
+  @apply m-0 px-5 py-3 border-none text-foreground bg-background rounded-none;
+  transition: box-shadow 0.2s;
+}
+
+.p-dropdown-panel .p-dropdown-items .p-dropdown-item.p-highlight {
+  @apply text-primary bg-secondary;
+}
+
+.p-dropdown-panel .p-dropdown-items .p-dropdown-item:not(.p-highlight):not(.p-disabled):hover {
+  @apply text-primary bg-secondary;
+}
+
+.p-dropdown-panel .p-dropdown-items .p-dropdown-empty-message {
+  @apply px-5 py-3 text-foreground bg-background;
+}
+
+.p-dropdown .p-dropdown-label.p-placeholder {
+  color: #6b7280;
+}
+
+/* Input Text */
+.p-inputtext {
+  font-size: 0.90rem;
+  @apply text-foreground bg-input border-2 border-input rounded-md;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s, box-shadow 0.2s;
+  appearance: none;
+}
+
+.p-inputtext.p-invalid.p-component {
+  @apply border-destructive;
+}
+
+.p-inputtext:enabled:focus {
+  @apply outline-none shadow-[0_0_0_0.1rem_hsl(var(--primary))] border-primary;
+}
+
+.p-inputtext:enabled:hover {
+  @apply border-primary;
+}
+
+
+/* Input Switch */
+.p-inputswitch.p-highlight .p-inputswitch-slider {
+  @apply bg-primary;
+}
+
+.p-inputswitch.p-highlight:not(.p-disabled):hover .p-inputswitch-slider {
+  @apply bg-primary;
+}
+
+.p-inputswitch.p-focus .p-inputswitch-slider {
+  @apply outline-none shadow-[0_0_0_0.2rem_hsl(var(--secondary))];
+}
+
+/* MultiSelect */
+.p-multiselect {
+  @apply bg-input border border-border text-foreground rounded-md;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+
+.p-multiselect .p-multiselect-label {
+  @apply px-3 py-3;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+
+.p-multiselect.p-multiselect-chip .p-multiselect-token {
+  @apply bg-primary/80 text-primary-foreground;
+}
+
+.p-multiselect-panel .p-multiselect-items .p-multiselect-item:not(.p-highlight):not(.p-disabled).p-focus {
+  @apply bg-muted;
+}
+
+.p-multiselect-panel .p-multiselect-items .p-multiselect-item {
+  @apply text-foreground;
+}
+
+.p-multiselect-label-container {
+  font-size: 0.8777rem;
+  font-weight: normal;
+}
+
+.p-multiselect:not(.p-disabled).p-focus {
+  @apply outline-none shadow-[0_0_0_0.2rem_hsl(var(--secondary))] border-primary;
+}
+
+.p-multiselect:not(.p-disabled):hover {
+  @apply border-primary;
+}
+
+.p-multiselect-panel {
+  @apply bg-background border border-border rounded-md shadow-[0_2px_12px_0_rgba(0,0,0,0.1)] z-[999999];
+}
+
+.p-multiselect-panel .p-multiselect-items .p-multiselect-item:focus {
+  @apply outline-none shadow-[inset_0_0_0_0.15rem_hsl(var(--secondary))];
+}
+
+.p-multiselect-panel .p-multiselect-header {
+  @apply px-5 py-3 border-b border-border text-foreground bg-background rounded-t-md;
+}
+
+.p-multiselect-panel .p-multiselect-header .p-multiselect-close:focus {
+  @apply outline-none shadow-[0_0_0_0.2rem_hsl(var(--secondary))];
+}
+
+.p-multiselect-panel .p-multiselect-items .p-multiselect-item.p-highlight {
+  @apply text-primary bg-background;
+}
+
+/* DataTable */
+.p-datatable .p-datatable-thead > tr > th {
+  @apply text-left px-4 py-2 border border-border border-t-0 border-l-0 border-r-0 font-semibold bg-background text-foreground;
+  transition: box-shadow 0.2s;
+}
+
+.p-datatable .p-datatable-tbody > tr {
+  @apply bg-background text-foreground;
+  transition: box-shadow 0.2s;
+}
+
+.p-datatable .p-datatable-tbody > tr > td {
+  @apply text-left border border-border border-t-0 border-l-0 border-r-0 px-3 py-1.5 text-foreground text-sm;
+}
+
+.p-datatable.p-datatable-striped .p-datatable-tbody > tr.p-row-odd {
+  @apply bg-muted;
+}
+
+.p-datatable.p-datatable-striped .p-datatable-tbody > tr.p-row-odd.p-highlight {
+  @apply bg-muted text-foreground;
+}
+
+.p-datatable .p-datatable-tbody > tr.p-highlight {
+  @apply bg-background text-primary;
+}
+
+.p-datatable .p-sortable-column.p-highlight {
+  @apply bg-background text-primary;
+}
+
+.p-datatable .p-sortable-column .p-sortable-column-icon {
+  @apply text-muted-foreground ml-2;
+}
+
+.p-datatable .p-sortable-column .p-column-title,
+.p-datatable .p-sortable-column .p-sortable-column-icon,
+.p-datatable .p-sortable-column .p-sortable-column-badge {
+  font-size: 0.9rem !important;
+}
+
+.p-datatable .p-sortable-column.p-highlight:not(.p-sortable-disabled):hover {
+  @apply bg-background text-primary;
+}
+
+.p-datatable .p-sortable-column.p-highlight:not(.p-sortable-disabled):hover .p-sortable-column-icon {
+  @apply text-primary;
+}
+
+.p-datatable .p-sortable-column.p-highlight .p-sortable-column-icon {
+  @apply text-primary;
+}
+
+.p-datatable .p-sortable-column:focus {
+  @apply shadow-[inset_0_0_0_0.15rem_hsl(var(--secondary))] outline-none;
+}
+
+.p-datatable.p-datatable-selectable .p-datatable-tbody > tr.p-selectable-row:focus {
+  @apply outline-[0.15rem] outline-border bg-secondary;
+  outline-offset: -0.15rem;
+}
+
+.p-datatable-scrollable > .p-datatable-wrapper {
+  @apply bg-background;
+}
+
+/* Paginator */
+.p-paginator {
+  @apply bg-background text-foreground border border-border border-none px-4 py-1 rounded-none;
+}
+
+.p-paginator .p-paginator-current {
+  @apply bg-transparent text-sm border-none text-muted-foreground min-w-12 h-12 mx-[0.143rem] px-2;
+}
+
+.p-paginator .p-paginator-pages .p-paginator-page.p-highlight {
+  @apply bg-secondary border-border text-primary;
+}
+
+/* Dialog */
+.p-dialog {
+  @apply flex flex-col pointer-events-auto max-h-full transform scale-100 relative border border-border;
+}
+
+.p-dialog .p-dialog-footer {
+  @apply bg-popover text-foreground;
+}
+
+.p-dialog .p-dialog-header {
+  @apply bg-popover py-4 text-primary border-b border-border;
+}
+
+.p-dialog .p-dialog-content {
+  @apply bg-popover text-foreground pt-4 pb-6;
+}
+
+.p-dialog .p-dialog-header .p-dialog-header-icon {
+  @apply outline-none bg-secondary;
+}
+
+.p-dialog .p-dialog-header .p-dialog-header-icon:focus {
+  @apply outline-none shadow-[0_0_0_0.2rem_hsl(var(--secondary))];
+}
+
+/* Sidebar */
+.p-sidebar {
+  @apply bg-popover text-foreground border-none shadow-[0_1px_3px_rgba(0,0,0,0.3)];
+}
+
+.p-sidebar .p-sidebar-header .p-sidebar-close:focus,
+.p-sidebar .p-sidebar-header .p-sidebar-icon:focus {
+  @apply outline-none shadow-[0_0_0_0.2rem_hsl(var(--secondary))];
+}
+
+/* Card */
+.p-card .p-card-body {
+  @apply p-4;
+}
+
+.p-card .p-card-content {
+  @apply py-2;
+}
+
+.p-card .p-card-title {
+  @apply text-xl font-bold mb-2;
+}
+
+/* TabView */
+.p-tabview .p-tabview-nav {
+  @apply bg-background border-b border-border;
+}
+
+.p-tabview .p-tabview-nav-content {
+  @apply overflow-x-auto overflow-y-hidden scroll-smooth  overscroll-contain relative rounded-md;
+}
+
+.p-tabview .p-tabview-nav li .p-tabview-nav-link {
+  @apply border-b-2 border-border bg-background text-foreground px-5 py-5 font-bold rounded-t-md;
+  transition: box-shadow 0.2s;
+  margin: 0 0 -2px 0;
+}
+
+.p-tabview .p-tabview-nav li.p-highlight .p-tabview-nav-link {
+  @apply bg-background border-primary text-primary;
+}
+
+.p-tabview .p-tabview-nav li:not(.p-highlight):not(.p-disabled):hover .p-tabview-nav-link {
+  @apply bg-background border-primary text-foreground;
+}
+
+.p-tabview .p-tabview-nav li .p-tabview-nav-link:not(.p-disabled):focus {
+  @apply outline-none shadow-[inset_0_0_0_0.2rem_hsl(var(--secondary))];
+}
+
+.p-tabview .p-tabview-panels {
+  @apply bg-transparent pt-1 pb-1 pr-0 pl-0 border-none text-foreground rounded-b-md;
+}
+
+.p-tabview .p-tabview-nav .p-tabview-ink-bar {
+  @apply z-[1] block absolute bottom-0 h-0.5 bg-primary;
+  transition: 500ms cubic-bezier(0.35, 0, 0.25, 1);
+}
+
+.p-tabview .p-tabview-nav-btn.p-link {
+  @apply bg-transparent text-primary;
+}
+
+/* Accordion */
+.p-accordion {
+  @apply p-1;
+}
+
+.p-accordion .p-accordion-header:not(.p-disabled) .p-accordion-header-link:focus {
+  @apply outline-none shadow-[0_0_0_0.2rem_hsl(var(--secondary))];
+}
+
+.p-datepicker {
+  @apply bg-popover text-popover-foreground border border-border;
+}
+
+.p-datepicker .p-datepicker-header {
+  @apply bg-popover text-popover-foreground border border-border;
+}
+
+.p-datepicker .p-datepicker-header .p-datepicker-title .p-datepicker-year, .p-datepicker .p-datepicker-header .p-datepicker-title .p-datepicker-month {
+  @apply bg-popover text-popover-foreground;
+}
+
+/* DatePicker */
+.p-datepicker .p-datepicker-header .p-datepicker-prev:focus,
+.p-datepicker .p-datepicker-header .p-datepicker-next:focus {
+  @apply outline-none shadow-[0_0_0_0.2rem_hsl(var(--secondary))];
+}
+
+.p-datepicker:not(.p-disabled) table td span:not(.p-highlight):not(.p-disabled):focus {
+  @apply outline-none shadow-[0_0_0_0.2rem_hsl(var(--secondary))];
+}
+
+.p-datepicker table td > span:focus {
+  @apply outline-none shadow-[0_0_0_0.2rem_hsl(var(--secondary))];
+}
+
+.p-datepicker table td > span.p-highlight {
+  @apply text-primary-foreground bg-primary;
+}
+
+.p-datepicker table td.p-datepicker-today > span {
+  @apply text-muted-foreground bg-muted;
+}
+
+.p-datepicker table td.p-datepicker-today > span.p-highlight {
+  @apply text-primary-foreground bg-primary;
+}
+
+.p-datepicker:not(.p-disabled) .p-monthpicker .p-monthpicker-month:not(.p-disabled):not(.p-highlight):hover {
+  @apply text-muted-foreground bg-muted;
+}
+
+.p-datepicker:not(.p-disabled) .p-yearpicker .p-yearpicker-year:not(.p-disabled):not(.p-highlight):hover {
+  @apply text-muted-foreground bg-muted;
+}
+
+.p-datepicker:not(.p-disabled) table td span:not(.p-highlight):not(.p-disabled):hover {
+  @apply text-muted-foreground bg-muted;
+}
+
+.p-datepicker .p-datepicker-buttonbar {
+  @apply px-0 pb-0 pt-2 border-t border-border;
+}
+
+.p-datepicker .p-datepicker-header .p-datepicker-title .p-datepicker-year:enabled:hover,
+.p-datepicker .p-datepicker-header .p-datepicker-title .p-datepicker-month:enabled:hover {
+  @apply text-primary;
+}
+
+.p-datepicker .p-monthpicker .p-monthpicker-month.p-highlight {
+  @apply text-primary bg-[#dee2e6];
+}
+
+.p-datepicker:not(.p-disabled) .p-monthpicker .p-monthpicker-month:not(.p-disabled):focus {
+  @apply outline-none shadow-[0_0_0_0.2rem_#e2fcff];
+}
+
+.p-datepicker .p-yearpicker .p-yearpicker-year.p-highlight {
+  @apply text-muted-foreground bg-muted;
+}
+
+/* FileUpload */
+.p-fileupload-choose {
+  @apply text-muted-foreground bg-input border border-border px-5 py-3 text-base rounded-md w-full;
+  font-weight: 300 !important;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+
+.p-fileupload-choose:enabled:hover,
+.p-fileupload-choose:not(button):not(a):not(.p-disabled):hover {
+  @apply bg-primary text-primary-foreground border-primary font-normal;
+}
+
+.p-fileupload .p-fileupload-buttonbar {
+  @apply bg-background px-2 py-2 border border-border text-foreground border-b-0 rounded-t-md gap-2;
+}
+
+.p-fileupload .p-fileupload-content {
+  @apply bg-background border border-border text-muted-foreground ;
+}
+
+/* Menu */
+.p-menu.p-menu-overlay {
+  @apply bg-popover text-popover-foreground border border-border z-[1001] min-w-[300px];
+  transform-origin: center bottom;
+}
+
+.p-menu .p-menu-separator {
+  @apply border-t border-border;
+}
+
+.p-menu .p-submenu-header {
+  @apply bg-popover text-popover-foreground py-1;
+}
+
+.p-menu .p-menuitem-link {
+  @apply text-muted-foreground cursor-pointer flex items-center no-underline overflow-hidden relative px-5 py-2;
+}
+
+.p-menu .p-menuitem > .p-menuitem-content .p-menuitem-link .p-menuitem-text {
+  @apply text-muted-foreground;
+}
+
+.p-menu .p-menuitem > .p-menuitem-content .p-menuitem-link {
+  @apply text-muted-foreground;
+}
+
+.p-menu .p-menuitem:not(.p-highlight):not(.p-disabled).p-focus > .p-menuitem-content {
+  @apply bg-muted;
+}
+
+.p-menu .p-menuitem-link:focus {
+  @apply outline-none shadow-[inset_0_0_0_0.15rem_hsl(var(--secondary))];
+}
+
+.p-menu.p-menu-overlay .p-menuitem-link:not(.p-disabled):hover {
+  @apply bg-muted;
+}
+
+/* Link */
+.p-link:focus {
+  @apply outline-none shadow-[0_0_0_0.2rem_hsl(var(--secondary))];
+}
+
+/* Inplace */
+.p-inplace .p-inplace-display {
+  @apply px-2 py-2 rounded-md;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+
+.p-inplace .p-inplace-display:not(.p-disabled):hover {
+  @apply bg-[#e9ecef] text-foreground;
+}
+
+.p-inplace .p-inplace-display:focus {
+  @apply outline-none shadow-[0_0_0_0.2rem_hsl(var(--secondary))];
+}
+
+/* SplitButton */
+.p-splitbutton .p-splitbutton-defaultbutton,
+.p-splitbutton.p-button-rounded > .p-splitbutton-defaultbutton.p-button,
+.p-splitbutton.p-button-outlined > .p-splitbutton-defaultbutton.p-button {
+  @apply flex-auto rounded-tr-none rounded-br-none border-r-0 px-0 text-sm font-normal text-secondary;
+}
+
+.p-splitbutton.p-button-secondary.p-button-outlined > .p-button {
+  @apply bg-transparent text-secondary border;
+}
+
+/* Stepper */
+.p-stepper.p-stepper-vertical .p-stepper-toggleable-content {
+  @apply flex flex-auto bg-background text-foreground;
+}
+
+.p-stepper .p-stepper-header.p-highlight .p-stepper-number {
+  @apply bg-primary text-primary-foreground;
+}
+
+.p-stepper .p-stepper-header .p-stepper-action .p-stepper-title {
+  @apply ml-2 text-foreground font-bold;
+  transition: background-color 0.2s, color 0.2s, box-shadow 0.2s;
+}
+
+/* Timeline */
+.p-timeline-event-opposite {
+  @apply hidden;
+}
+
+.horizontal .p-timeline-event-content {
+  @apply pt-4 pr-0 pb-0 pl-0;
+}
+
+/* ScrollPanel */
+.p-scrollpanel-wrapper {
+  border-right: 10px solid var(--surface-ground);
+}
+
+/* Divider */
+.p-divider.p-divider-horizontal:before {
+  @apply border-t border-border;
+}
+
+.p-divider.p-divider-horizontal {
+  @apply my-4 px-4;
+}
+
+/* Custom Buttons */
+.custom-button-container,
+.custom-button-containers {
+  @apply flex justify-center items-center;
+}
+
+.custom-button {
+  @apply bg-destructive text-destructive-foreground border-none px-2.5 py-1.5 rounded-full cursor-pointer;
+  transition: background-color 0.3s ease;
+}
+
+.custom-button:hover {
+  @apply bg-[#c82333];
+}
+
+.custom-button[disabled] {
+  @apply opacity-60 cursor-not-allowed;
+}
+
+.custom-buttons {
+  @apply bg-primary text-primary-foreground border-none px-2.5 py-1.5 rounded-full cursor-pointer;
+  transition: background-color 0.3s ease;
+}
+
+.custom-buttons:hover {
+  @apply bg-primary;
+}
+
+.custom-buttons[disabled] {
+  @apply opacity-60 cursor-not-allowed;
+}
+
+.maximize-btn,
+.close-btn {
+  @apply w-8 h-8 text-foreground border-none bg-transparent rounded-full;
+  transition: background-color 0.2s, color 0.2s, box-shadow 0.2s;
+}
+
+.maximize-btn:enabled:hover {
+  @apply bg-secondary text-primary border-transparent;
+}
+
+.maximize-btn:active {
+  @apply bg-secondary text-foreground border-secondary;
+}
+
+.close-btn:enabled:hover,
+.icon-close:enabled:hover {
+  @apply text-foreground border-transparent bg-[#e9ecef];
+}
+
+.close-btn:focus {
+  @apply outline-none shadow-[0_0_0_0.2rem_hsl(var(--secondary))];
+}
+
+
+.highcharts-credits {
+  @apply hidden;
+}
+
+
+/* Conteneur geocoder */
+.mapboxgl-ctrl-geocoder {
+  min-width: 280px;
+  font-size: 20px;
+}
+
+/* Input */
+.mapboxgl-ctrl-geocoder input {
+  padding-left: 38px !important;
+  /* espace icône */
+  height: 36px;
+  line-height: 36px;
+}
+
+/* Icône loupe */
+.mapboxgl-ctrl-geocoder .mapboxgl-ctrl-geocoder--icon-search {
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+/* Clear button (croix) */
+.mapboxgl-ctrl-geocoder .mapboxgl-ctrl-geocoder--button {
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.directions {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 1;
+}
+
+
+/* Dans un fichier CSS global */
+.mapbox-directions-destination,
+.mapbox-directions-waypoint {
+  display: none !important;
+}
+
+
+/* Animation utilities */
+@keyframes blink-glow {
+  0%, 25%, 100% {
+    box-shadow: 0 0 5px 0 theme(colors.green.400 / 0.7),
+                0 0 10px 5px theme(colors.green.400 / 0.5),
+                0 0 15px 10px theme(colors.green.400 / 0.3),
+                0 0 20px 15px theme(colors.green.400 / 0.1);
+  }
+  50% {
+    box-shadow: none;
+  }
+}
+
+.blinking-border {
+  animation: blink-glow 1.5s infinite;
+}
+
+/* Additional layout utilities */
+.main {
+  @apply min-h-[calc(100vh-60px)] h-screen overflow-x-hidden overflow-y-auto;
+}
+
+.main_content {
+  @apply min-h-[calc(100vh-120px)] h-[calc(100vh-120px)] overflow-auto;
+}
+
+/* Custom button styles */
+.custom-button {
+  @apply bg-destructive text-destructive-foreground border-0 rounded-full cursor-pointer transition-colors;
+  padding: 6px 10px;
+}
+
+.custom-button:hover:not(:disabled) {
+  @apply bg-destructive/90;
+}
+
+.custom-button:disabled {
+  @apply opacity-60 cursor-not-allowed;
+}
+
+.custom-buttons {
+  @apply bg-blue-700 text-white border-0 rounded-full cursor-pointer transition-colors;
+  padding: 6px 10px;
+}
+
+.custom-buttons:hover:not(:disabled) {
+  @apply bg-blue-800;
+}
+/* Group Management Components */
+.group-card {
+  @apply transition-all duration-200 hover:shadow-lg;
+}
+
+.group-card .p-card-body {
+  @apply p-0;
+}
+
+.group-card .p-card-content {
+  @apply p-0;
+}
+
+.group-list-dataview .p-dataview-content {
+  @apply bg-transparent;
+}
+
+.group-list-dataview .p-dataview-grid {
+  @apply gap-4;
+}
+
+.group-list-dataview .p-dataview-row {
+  @apply gap-4;
+}
+
+/* Line clamp utilities */
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.line-clamp-3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Permission gate and protected route styles */
+.permission-denied {
+  @apply text-center py-8 px-4;
+}
+
+.permission-denied-icon {
+  @apply text-gray-300 mb-4;
+}
+
+.permission-denied-title {
+  @apply text-xl font-semibold text-gray-700 mb-2;
+}
+
+.permission-denied-message {
+  @apply text-muted-foreground/90;
+}
+
+/* Responsive grid for group cards */
+@media (min-width: 768px) {
+  .group-list-dataview .p-dataview-grid .p-col-12 {
+    @apply md:w-1/2;
+  }
+}
+
+@media (min-width: 1024px) {
+  .group-list-dataview .p-dataview-grid .p-col-12 {
+    @apply lg:w-1/3;
+  }
+}
+
+@media (min-width: 1280px) {
+  .group-list-dataview .p-dataview-grid .p-col-12 {
+    @apply xl:w-1/4;
+  }
+}
